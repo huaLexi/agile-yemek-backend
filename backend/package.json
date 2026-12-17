@@ -1,0 +1,32 @@
+{
+  "name": "yemek-app-backend",
+  "version": "1.0.0",
+  "description": "Yemek uygulaması backend API (Node.js, Express, MySQL)",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "node --watch app.js",
+    "db:setup": "node scripts/db-setup.js",
+    "db:seed": "node scripts/db-setup.js --seed",
+    "db:reset": "node scripts/db-setup.js --reset --seed",
+    "test": "NODE_ENV=test node --test --test-concurrency=1 \"tests/**/*.test.js\"",
+    "db:import": "node scripts/import-team-data.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "jsonwebtoken": "^9.0.3",
+    "mysql2": "^3.27.0"
+  },
+  "devDependencies": {
+    "supertest": "^7.3.2"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  }
+}
