@@ -9,6 +9,7 @@
 | GET | /health | – | Servis ve DB durumu | backend-setup.md |
 | POST | /auth/register | – | Kayıt | user-registration-api.md |
 | POST | /auth/login | – | Giriş `{email, password}` → `{user, token}` | aşağıda |
+| POST | /auth/logout | ✔ | Çıkış: token'ı sunucuda geçersiz kılar | aşağıda |
 | GET | /auth/me | ✔ | Oturumdaki kullanıcı | |
 | GET | /recipes | – | Tarif listesi (search, category, dietType, mealType, difficulty, minCalories, maxCalories, page, limit) | recipe-api.md |
 | GET | /recipes/categories | – | Kategoriler ve tarif sayıları | recipe-api.md |
@@ -33,6 +34,12 @@
 200 → `{ "data": { "user": { "id", "username", "email" }, "token": "<JWT>" } }`
 400 eksik alan · 401 `INVALID_CREDENTIALS` "E-posta veya şifre hatalı" · 429 çok fazla deneme.
 
+## Çıkış — `POST /auth/logout`
+Gövde gerekmez, sadece `Authorization: Bearer <token>` başlığı.
+200 → `{ "success": true, "message": "Çıkış yapıldı", "data": null }`
+Çıkıştan sonra aynı token'la yapılan her istek 401 `UNAUTHORIZED` alır (tekrar çıkış dahil). Kullanıcı yeniden giriş yaparak yeni token alır; diğer cihazlardaki token'lar etkilenmez.
+Nasıl çalışır: her token'da benzersiz bir `jti` var. Çıkışta bu `jti`, token'ın bitiş zamanıyla `revoked_tokens` tablosuna yazılır ve auth middleware her istekte bu tabloya bakar. Süresi dolmuş kayıtlar her çıkışta silinir.
+
 ## Favoriler (Hafta 7)
 - `POST /favorites/:recipeId` → 201 "Tarif favorilere eklendi"; zaten favorideyse 200 "Tarif zaten favorilerinizde" (tekrar kayıt oluşmaz). Tarif yoksa 404.
 - `DELETE /favorites/:recipeId` → 200; favoride değilse 404.
@@ -40,7 +47,8 @@
 
 ## Frontend için kısa rehber
 1. Kayıt/giriş cevabındaki `data.token`'ı saklayın, korumalı isteklere başlık olarak ekleyin.
-2. 401 alındığında kullanıcıyı giriş ekranına yönlendirin (token süresi dolmuş olabilir).
+2. 401 alındığında kullanıcıyı giriş ekranına yönlendirin (token süresi dolmuş veya çıkış yapılmış olabilir).
+   Çıkış butonunda önce `POST /auth/logout` çağırın, sonra saklanan token'ı silin.
 3. Form hatalarında `error.details[alanAdı]` mesajını ilgili alanın altında gösterin.
 4. Listelerde boş sonuç hata değildir: `data.length === 0` → boş durum ekranı.
 5. Postman koleksiyonu: `backend/postman/yemek-app.postman_collection.json`.
@@ -54,3 +62,4 @@
 | Hafta 6 | Standart hata kodları, 429, 413, INVALID_JSON |
 | Hafta 7 | Favoriler, tarif detayında `isFavorite` ve `nutrition` |
 | 17.12.2026 | **Ekip veritabanına geçiş:** kayıtta `fullName` yerine `username`. Tarifte `description`, `imageUrl` ve `dietTags` kaldırıldı. `category`, `difficulty`, `cookingMethod`, `cookTimeMinutes`, `totalCalories`, `dietType` ve `mealType` eklendi. Beslenme türleri `hepsi/etli/vejetaryen/vegan/pesketaryen` oldu. Alerjen kodları ekiple aynı (`deniz_urunu`, `hardal`). Ara öğün `ara_ogun` oldu. Öneride `matchRatio` yerine `matchCount`, `matchPercent` ve `idfScore` geldi. Yeni öneri filtreleri eklendi: `category`, `mealType`, `difficulty`, `cookingMethod`, `maxPrepTime`, `maxCookTime`, `minMatch`, `excludeRecipeIds`. Öğünlere makrolar eklendi. |
+| 17.12.2026 | `POST /auth/logout` eklendi: token sunucu tarafında iptal ediliyor (`revoked_tokens` tablosu). |

@@ -10,7 +10,7 @@
 | 6 | Canlı ortam bağlantı testi | ⏳ | Canlı sunucu bilgisi gelince `GET /api/health` ile yapılacak |
 | 7 | Veritabanı yedeği | ✅ yerel | devops/database-backup-report.md |
 | 8 | Yayın öncesi hata listesi kapatıldı | ✅ | api-bug-report.md: 7/7 kapalı. Açık maddeler: open-backend-issues.md |
-| 9 | `npm test` 47/47, Postman 29/29, `npm audit` 0 açık | ✅ | |
+| 9 | `npm test` 49/49, Postman 31/31, `npm audit` 0 açık | ✅ | |
 | 10 | `.env` canlı değerleri (JWT_SECRET ≥32, CORS_ORIGIN = frontend adresi) | ⏳ | Canlı ortamda |
 
 ## Tekrarlanan veri kontrol sorguları

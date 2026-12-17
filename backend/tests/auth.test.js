@@ -90,3 +90,39 @@ test('token: eksik, bozuk veya sahte token 401', async () => {
   const forged = jwt.sign({ sub: '1' }, 'baska-bir-anahtar');
   assert.equal((await request(app).get('/api/auth/me').set('Authorization', `Bearer ${forged}`)).status, 401);
 });
+
+test('çıkış: logout sonrası aynı token 401 alır, yeni giriş token\'ı çalışır', async () => {
+  const u = await registerUser();
+  let res = await request(app).get('/api/auth/me').set(u.auth);
+  assert.equal(res.status, 200);
+
+  res = await request(app).post('/api/auth/logout').set(u.auth);
+  assert.equal(res.status, 200);
+  assert.equal(res.body.success, true);
+  const [rows] = await pool.query('SELECT COUNT(*) AS n FROM revoked_tokens WHERE user_id = ?', [u.user.id]);
+  assert.equal(rows[0].n, 1);
+
+  res = await request(app).get('/api/auth/me').set(u.auth);
+  assert.equal(res.status, 401);
+  res = await request(app).get('/api/profile').set(u.auth);
+  assert.equal(res.status, 401);
+  res = await request(app).post('/api/auth/logout').set(u.auth);
+  assert.equal(res.status, 401);
+
+  const login = await request(app).post('/api/auth/login').send({ email: u.user.email, password: u.password });
+  assert.equal(login.status, 200);
+  assert.notEqual(login.body.data.token, u.token);
+  res = await request(app).get('/api/auth/me').set({ Authorization: `Bearer ${login.body.data.token}` });
+  assert.equal(res.status, 200);
+});
+
+test('çıkış: token olmadan 401, süresi dolan iptal kayıtları temizlenir', async () => {
+  let res = await request(app).post('/api/auth/logout');
+  assert.equal(res.status, 401);
+  const u = await registerUser();
+  await pool.query("INSERT INTO revoked_tokens (jti, user_id, expires_at) VALUES ('00000000-0000-0000-0000-000000000000', ?, NOW() - INTERVAL 1 DAY)", [u.user.id]);
+  res = await request(app).post('/api/auth/logout').set(u.auth);
+  assert.equal(res.status, 200);
+  const [rows] = await pool.query("SELECT COUNT(*) AS n FROM revoked_tokens WHERE jti = '00000000-0000-0000-0000-000000000000'");
+  assert.equal(rows[0].n, 0);
+});

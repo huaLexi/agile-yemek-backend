@@ -22,5 +22,6 @@
 | 18 | `npm audit` | ✅ 0 açık (17.12.2026) | |
 
 ## Bilinen sınırlar
-- Token iptali (çıkış) yok: token süresi dolana kadar geçerli. Gerekirse kısa süreli token + yenileme token'ı eklenebilir.
+- Çıkışta token iptal ediliyor (`POST /auth/logout`, `revoked_tokens` tablosu, her istekte kontrol). Yenileme token'ı yok; gerekirse kısa süreli token + yenileme token'ı eklenebilir.
+- "Tüm cihazlardan çıkış" yok: çıkış sadece o anki token'ı iptal eder.
 - Hız sınırı bellek içi; birden fazla sunucu çalışırsa ortak depo (Redis) gerekir.

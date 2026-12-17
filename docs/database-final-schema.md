@@ -35,6 +35,7 @@ view: v_daily_calorie_summary (meal_records + user_preferences)
 | recipes | idx diet_type, calories_per_serving, recipe_name | Liste ve öneri sorguları |
 | recipe_ingredients | idx (recipe_id, ingredient_id) | Malzeme eşleştirme |
 | user_preferences | `gender`, `activity_level` | BMR/TDEE hesabı |
+| revoked_tokens (yeni tablo) | `jti` PK, `user_id` FK → users (CASCADE), `expires_at` (indeksli), `revoked_at` | Çıkış yapılan JWT'ler. Süresi dolan kayıtlar çıkışta silinir |
 
 Bu ifadeler tekrar çalıştırılabilir: sütun zaten varsa atlanır. Veri ekibi bu sütunları kendi `schema.sql` dosyasına ve import betiğine eklerse backend değişmeden çalışır.
 

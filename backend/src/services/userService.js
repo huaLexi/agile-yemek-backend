@@ -1,6 +1,8 @@
+const crypto = require('node:crypto');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const userModel = require('../models/userModel');
+const tokenModel = require('../models/tokenModel');
 const AppError = require('../utils/AppError');
 const { validate } = require('../utils/validators');
 const { jwt: jwtConfig } = require('../config/env');
@@ -9,7 +11,7 @@ const SALT_ROUNDS = 10;
 const USERNAME_RE = /^[A-Za-z0-9_.]+$/;
 
 function signToken(user) {
-  return jwt.sign({ sub: String(user.id), email: user.email }, jwtConfig.secret, { expiresIn: jwtConfig.expiresIn });
+  return jwt.sign({ sub: String(user.id), email: user.email }, jwtConfig.secret, { expiresIn: jwtConfig.expiresIn, jwtid: crypto.randomUUID() });
 }
 
 async function register(input) {
@@ -63,4 +65,13 @@ async function getById(id) {
   return user;
 }
 
-module.exports = { register, login, getById };
+// Çıkış: kullanılan token iptal listesine eklenir, süresi dolanlar temizlenir.
+// (Bu sürümden önce verilmiş, jti içermeyen token'lar iptal edilemez; süreleri dolunca geçersiz olur.)
+async function logout(user) {
+  if (user.token && user.token.jti) {
+    await tokenModel.revoke({ jti: user.token.jti, userId: user.id, exp: user.token.exp });
+  }
+  await tokenModel.deleteExpired();
+}
+
+module.exports = { register, login, getById, logout };

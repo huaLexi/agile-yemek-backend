@@ -16,3 +16,14 @@ ALTER TABLE recipe_ingredients ADD INDEX idx_ri_recipe (recipe_id, ingredient_id
 -- user_preferences: BMR/TDEE hesabı için gerekli iki alan
 ALTER TABLE user_preferences ADD COLUMN gender ENUM('kadin', 'erkek') DEFAULT NULL;
 ALTER TABLE user_preferences ADD COLUMN activity_level ENUM('sedanter', 'hafif', 'orta', 'yuksek', 'cok_yuksek') DEFAULT NULL;
+
+-- revoked_tokens: çıkış yapılan (iptal edilen) JWT'ler. POST /api/auth/logout buraya yazar,
+-- auth middleware her istekte kontrol eder. Süresi dolan kayıtlar çıkış sırasında silinir.
+CREATE TABLE IF NOT EXISTS revoked_tokens (
+    jti CHAR(36) NOT NULL PRIMARY KEY,
+    user_id INT NOT NULL,
+    expires_at DATETIME NOT NULL,
+    revoked_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_revoked_expires (expires_at),
+    CONSTRAINT fk_revoked_user FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci

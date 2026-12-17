@@ -25,7 +25,7 @@ async function main() {
       if (process.env.NODE_ENV === 'production') throw new Error('--reset canlı ortamda kullanılamaz');
       await conn.query(`SET FOREIGN_KEY_CHECKS=0;
         DROP VIEW IF EXISTS v_daily_calorie_summary;
-        DROP TABLE IF EXISTS user_favorites, favorites, meal_records, user_preferences, recipe_ingredients, ingredient_nutrition, ingredients, recipes, users;
+        DROP TABLE IF EXISTS revoked_tokens, user_favorites, favorites, meal_records, user_preferences, recipe_ingredients, ingredient_nutrition, ingredients, recipes, users;
         SET FOREIGN_KEY_CHECKS=1;`);
       console.log('Tablolar silindi');
     }

@@ -1,11 +1,11 @@
 # Backend Final Raporu — Backend Developer 1
 
 ## Özet
-Node.js + Express + MySQL backend'i 8 haftalık plana göre tamamlandı: temel yapı, kullanıcı kayıt ve giriş, tarif, öneri, kalori, profil, öğün takibi ve favori servisleri. Toplam 19 uç nokta var.
+Node.js + Express + MySQL backend'i 8 haftalık plana göre tamamlandı: temel yapı, kullanıcı kayıt ve giriş, tarif, öneri, kalori, profil, öğün takibi ve favori servisleri. Toplam 20 uç nokta var (çıkış dahil).
 
 **Veritabanı ekip şemasıdır.** Veri ekibinin 8 tablosu ve 1 view'ı kullanılıyor. Backend sadece eksik alerjen, diyet, öğün türü, cinsiyet ve aktivite sütunlarını ekliyor. Ekip verisi (3.320 tarif) yaklaşık 2 saniyede aktarılıyor.
 
-Öneri servisi ekibin Python motoruyla 8 senaryonun 7'sinde birebir aynı sonucu veriyor (8. fark bilinçli). Test durumu: 47 otomatik test ve 29 istekli Postman koleksiyonunun tamamı geçti. `npm audit` 0 açık gösteriyor.
+Öneri servisi ekibin Python motoruyla 8 senaryonun 7'sinde birebir aynı sonucu veriyor (8. fark bilinçli). Test durumu: 49 otomatik test ve 31 istekli Postman koleksiyonunun tamamı geçti. `npm audit` 0 açık gösteriyor.
 
 ## Haftalık durum
 | Hafta | Konu | Kod | Doküman | Durum |

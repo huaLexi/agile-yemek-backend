@@ -3,11 +3,11 @@
 **Tarih:** 17.12.2026 · **Komut:** `cd backend && npm test`
 **Ortam:** Node.js 22, MariaDB 10.11 (MySQL uyumlu). Testler gerçek veritabanına (`yemek_app_test`) istek atar, mock kullanılmaz. Şema ekip şemasıdır, `backend-additions.sql` uygulanmış haldedir.
 
-**Sonuç: 47 test, 47 başarılı, 0 başarısız.**
+**Sonuç: 49 test, 49 başarılı, 0 başarısız.** (17.12.2026: çıkış/logout için 2 test eklendi)
 
 | Dosya | Kapsam | Test |
 |---|---|---|
-| tests/auth.test.js | Kayıt (username), giriş, token | 10 |
+| tests/auth.test.js | Kayıt (username), giriş, token, çıkış (logout) | 12 |
 | tests/health.test.js | Sağlık, 404, bozuk JSON, güvenlik başlıkları | 4 |
 | tests/import.test.js | Ekip verisi aktarımı (CSV/BOM, etiketler, id'ler, yazım çiftleri) | 1 |
 | tests/recipes.test.js | Liste, filtreler, kategoriler, boş sonuç, detay, SQL enjeksiyonu | 10 |
@@ -22,7 +22,7 @@
 | TS-01, 02, 03, 04, 05, 07, 08 | **Aynı:** ilk 10 tarif aynı ve aynı sırada |
 | TS-06 (malzeme listesi boş) | **Bilinçli fark:** ekip motoru boş liste döndürüyor. API filtreye uyan tarifleri kaloriye göre sıralayıp döndürüyor (recommendation-api.md, kural 6) |
 
-2. **Postman koleksiyonu:** `newman run backend/postman/yemek-app.postman_collection.json` ile çalıştırıldı. **29 istek, 30 doğrulama, 0 hata.** Sunucu logunda `level:"error"` satırı yok.
+2. **Postman koleksiyonu:** `newman run backend/postman/yemek-app.postman_collection.json` ile çalıştırıldı. **31 istek, 32 doğrulama, 0 hata.** (son iki istek: çıkış ve çıkıştan sonra aynı token'la 401) Sunucu logunda `level:"error"` satırı yok.
 3. **Ekibin kendi kurduğu veritabanıyla uyum:** Veritabanı ekibin `schema.sql`, `user_preferences.sql`, `meal_records.sql` ve `import_to_mysql.py` dosyalarıyla kuruldu. Ardından `npm run db:setup` ve `db:import --tags-only` çalıştırıldı. Karşılaştırma 7/8 aynı (TS-06 yukarıdaki bilinçli fark), Postman 29/29 geçti.
 4. **Performans (yerel):** En ağır öneri isteği (5 malzeme, 3.320 tarif) yaklaşık 0,13 sn, filtreli öneri yaklaşık 0,01 sn sürdü.
 

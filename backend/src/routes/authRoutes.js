@@ -16,5 +16,6 @@ const authLimiter = rateLimit({
 
 router.post('/register', authLimiter, a(c.register));
 router.post('/login', authLimiter, a(c.login));
+router.post('/logout', requireAuth, a(c.logout));
 router.get('/me', requireAuth, a(c.me));
 module.exports = router;

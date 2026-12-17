@@ -16,4 +16,9 @@ async function me(req, res) {
   return sendSuccess(res, { data: user });
 }
 
-module.exports = { register, login, me };
+async function logout(req, res) {
+  await userService.logout(req.user);
+  return sendSuccess(res, { message: 'Çıkış yapıldı', data: null });
+}
+
+module.exports = { register, login, me, logout };

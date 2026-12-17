@@ -7,7 +7,7 @@
 | 3 | Pesketaryen kullanıcı sadece 33 pesketaryen tarif görüyor | Orta | Veri ekibi + Backend | Ekip kuralı bu. Pesketaryen kullanıcıya vegan ve vejetaryen tarifler de gösterilebilir. Karar gerekiyor |
 | 4 | Öneride öğün başına kalori payı %40 varsayımı | Düşük | Veri ekibi | `MEAL_SHARE_OF_DAILY_GOAL` sabiti |
 | 5 | Bazı "tarifler" aslında ipucu ("Taze Bamya Nasıl Ayıklanır", 8 kcal) | Düşük | Veri ekibi | Düşük kalorili aramalarda üstte çıkıyor. Ayrı bir kategori olabilir |
-| 6 | Token iptali ve yenileme token'ı yok | Düşük | Backend 1 | security-checklist.md |
+| 6 | Yenileme token'ı yok (çıkışta token iptali 17.12.2026'da eklendi) | Düşük | Backend 1 | security-checklist.md |
 | 7 | Hız sınırı bellek içinde tutuluyor (tek sunucu için) | Düşük | DevOps | Çok sunuculu kurulumda Redis gerekir |
 | 8 | Öğün güncelleme (PUT) uç noktası yok | Düşük | Backend 2 | Şimdilik silip yeniden eklenir |
 | 9 | Canlı ortam testi ve canlı yedek | Yüksek | Backend 1 + DevOps | Canlı sunucu bilgisi bekleniyor |

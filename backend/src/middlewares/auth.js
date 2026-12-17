@@ -1,6 +1,7 @@
 const jwt = require('jsonwebtoken');
 const { jwt: jwtConfig } = require('../config/env');
 const AppError = require('../utils/AppError');
+const tokenModel = require('../models/tokenModel');
 
 function readToken(req) {
   const header = req.headers.authorization || '';
@@ -8,21 +9,26 @@ function readToken(req) {
   return scheme === 'Bearer' && token ? token : null;
 }
 
-function verify(token) {
+const invalid = () => AppError.unauthorized('Oturum geçersiz veya süresi dolmuş, lütfen tekrar giriş yapın');
+
+// İmzayı ve süreyi kontrol eder, sonra token çıkışla iptal edilmiş mi diye bakar
+async function verify(token) {
+  let payload;
   try {
-    const payload = jwt.verify(token, jwtConfig.secret);
-    return { id: Number(payload.sub), email: payload.email };
+    payload = jwt.verify(token, jwtConfig.secret);
   } catch (err) {
-    throw AppError.unauthorized('Oturum geçersiz veya süresi dolmuş, lütfen tekrar giriş yapın');
+    throw invalid();
   }
+  if (payload.jti && await tokenModel.isRevoked(payload.jti)) throw invalid();
+  return { id: Number(payload.sub), email: payload.email, token: { jti: payload.jti || null, exp: payload.exp } };
 }
 
 // Zorunlu giriş: token yoksa 401
-function requireAuth(req, res, next) {
+async function requireAuth(req, res, next) {
   const token = readToken(req);
   if (!token) return next(AppError.unauthorized());
   try {
-    req.user = verify(token);
+    req.user = await verify(token);
     return next();
   } catch (err) {
     return next(err);
@@ -30,11 +36,11 @@ function requireAuth(req, res, next) {
 }
 
 // İsteğe bağlı giriş: token varsa kullanıcıyı ekler, yoksa devam eder
-function optionalAuth(req, res, next) {
+async function optionalAuth(req, res, next) {
   const token = readToken(req);
   if (!token) return next();
   try {
-    req.user = verify(token);
+    req.user = await verify(token);
     return next();
   } catch (err) {
     return next(err);
